@@ -1,0 +1,34 @@
+{
+  "name": "finance-access-backend",
+  "version": "1.0.0",
+  "description": "Finance data processing and role-based access control API",
+  "main": "src/server.js",
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "lint": "echo \"No linter configured\""
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "finance",
+    "express",
+    "mongodb",
+    "rbac"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^7.4.0",
+    "express-validator": "^7.2.0",
+    "helmet": "^7.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^8.7.0",
+    "morgan": "^1.10.0"
+  }
+}
