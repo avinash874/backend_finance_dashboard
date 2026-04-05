@@ -11,6 +11,10 @@ import { errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
+if (process.env.VERCEL) {
+  app.set('trust proxy', 1);
+}
+
 /** Swagger UI before helmet so CSP does not block inline scripts in the bundled UI */
 app.get('/openapi.json', (_req, res) => {
   res.json(openApiSpec);
