@@ -118,6 +118,36 @@ Swagger UI is served by the same Express app so you can **browse all documented 
 
 The OpenAPI document is maintained in **`backend/src/config/openapi.js`**. If you add or change routes in code, update that file so Swagger stays accurate.
 
+On production (e.g. Vercel), open **`https://<your-deployment>/api-docs`** — the spec uses a relative server URL (`/`), so Try it out targets the same host.
+
+---
+
+## Deploy on Vercel
+
+This repo keeps the API in **`backend/`**. Vercel needs that folder as the project root and a few env vars.
+
+### Files used by Vercel
+
+| File | Purpose |
+|------|--------|
+| **`backend/vercel.json`** | Sends every path to the serverless handler (`rewrites` → `/api`). |
+| **`backend/api/index.js`** | Connects MongoDB (reuses connection when warm), then runs the Express `app`. |
+
+Also in code: **`trust proxy`** when `VERCEL` is set (correct client IP for rate limiting), and **mongoose** skips reconnect if already connected (better for serverless).
+
+### Steps
+
+1. Push the repo to GitHub (or GitLab / Bitbucket).
+2. In [Vercel](https://vercel.com), **New Project** → import the repo.
+3. Set **Root Directory** to **`backend`** (important if the repo is not only the API).
+4. **Environment variables** (Production / Preview as needed), same names as `.env.example`:
+   - **`MONGODB_URI`** — use **MongoDB Atlas**; allow **`0.0.0.0/0`** (or Vercel’s egress) in Atlas **Network Access** so serverless can connect.
+   - **`JWT_SECRET`**
+   - Optional: **`JWT_EXPIRES_IN`**, **`NODE_ENV=production`**
+5. Deploy. Your app URL will serve **`/health`**, **`/api-docs`**, **`/api/...`** on the same domain.
+
+**Note:** `PORT` is ignored on Vercel (the platform assigns the port). Local `npm start` still uses `PORT` from `.env`.
+
 ---
 
 ## More detail
