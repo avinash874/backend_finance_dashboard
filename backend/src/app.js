@@ -3,11 +3,19 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import rateLimit from 'express-rate-limit';
+import swaggerUi from 'swagger-ui-express';
 import routes from './routes/index.js';
+import { openApiSpec } from './config/openapi.js';
 import { notFound } from './middleware/notFound.js';
 import { errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
+
+/** Swagger UI before helmet so CSP does not block inline scripts in the bundled UI */
+app.get('/openapi.json', (_req, res) => {
+  res.json(openApiSpec);
+});
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 app.use(helmet());
 app.use(
@@ -38,9 +46,11 @@ app.get('/', (_req, res) => {
   res.json({
     success: true,
     service: 'Finance Data Processing & Access Control API',
-    docs: 'See README.md for routes. Try GET /health and /api/info.',
+    docs: 'Interactive API docs: GET /api-docs (Swagger UI). OpenAPI JSON: GET /openapi.json',
     health: '/health',
     apiInfo: '/api/info',
+    swaggerUi: '/api-docs',
+    openApiJson: '/openapi.json',
   });
 });
 
@@ -61,6 +71,8 @@ const apiInfoPayload = {
     },
   },
   note: 'All routes except /api/auth/* require Authorization: Bearer <token>',
+  swaggerUi: '/api-docs',
+  openApiJson: '/openapi.json',
 };
 
 app.get('/api', (_req, res) => {
